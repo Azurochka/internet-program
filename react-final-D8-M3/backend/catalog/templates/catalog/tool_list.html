@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}{{ category.name }}{% else %}Каталог{% endif %} — {{ block.super }}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+    <h1 class="h3 mb-0">{% if category %}{{ category.name }}{% else %}Инструмент в аренду{% endif %}</h1>
+    {% if query %}<span class="text-muted">по запросу «{{ query }}»</span>{% endif %}
+    <span class="text-muted ms-auto">найдено: {{ page.paginator.count }}</span>
+  </div>
+
+  <form class="filters-panel row g-2 align-items-end mb-4" method="get">
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="{{ filter_form.start.id_for_label }}">Свободен с</label>
+      {{ filter_form.start }}
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="{{ filter_form.end.id_for_label }}">по</label>
+      {{ filter_form.end }}
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="{{ filter_form.power.id_for_label }}">Питание</label>
+      {{ filter_form.power }}
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small mb-1" for="sort">Сортировка</label>
+      <select class="form-select form-select-sm" id="sort" name="sort">
+        {% for value, option in sort_options.items %}
+          <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ option.1 }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-primary btn-sm flex-grow-1" type="submit">Показать</button>
+      <a class="btn btn-outline-primary btn-sm" href="{{ request.path }}" title="Сбросить фильтры">✕</a>
+    </div>
+    {% for error in filter_form.non_field_errors %}
+      <div class="col-12 text-danger small">{{ error }}</div>
+    {% endfor %}
+  </form>
+
+  {% if period %}
+    <p class="text-muted">Показан инструмент, свободный с {{ period.0|date:"d.m.Y" }} по {{ period.1|date:"d.m.Y" }}.</p>
+  {% endif %}
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for tool in page %}
+      <div class="col">{% include "catalog/_tool_card.html" %}</div>
+    {% empty %}
+      <p class="text-muted">Ничего не нашлось. Попробуйте изменить условия поиска.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="mt-4" aria-label="Страницы каталога">
+      <ul class="pagination">
+        {% for number in page.paginator.page_range %}
+          <li class="page-item{% if number == page.number %} active{% endif %}">
+            <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

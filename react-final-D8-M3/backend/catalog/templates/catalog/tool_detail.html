@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ tool.name }} — {{ block.super }}{% endblock %}
+{% block content %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'catalog:tool_list' %}">Каталог</a></li>
+      <li class="breadcrumb-item"><a href="{{ tool.category.get_absolute_url }}">{{ tool.category }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ tool.name }}</li>
+    </ol>
+  </nav>
+  <div class="row g-4">
+    <div class="col-md-6">
+      {% if tool.image %}
+        <img class="tool-photo" src="{{ tool.image.url }}" alt="{{ tool.name }}">
+      {% else %}
+        <img class="tool-photo" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <div class="d-flex align-items-start gap-2">
+        <h1 class="h3 flex-grow-1">{{ tool.name }}</h1>
+        {% include "favorites/_toggle.html" with favorite_ids=favorite_ids %}
+      </div>
+      <p class="text-muted mb-2">{{ tool.brand }} ({{ tool.brand.country }}) · {{ tool.get_power_source_display }}</p>
+      <p>{{ tool.description }}</p>
+      <p class="mb-1"><span class="price-day">{{ tool.price_per_day|floatformat:0 }} ₽ за сутки</span></p>
+      <p class="text-muted">Залог: {{ tool.deposit|floatformat:0 }} ₽ (возвращается, когда инструмент сдан)</p>
+      {% if working %}
+        <p><span class="badge badge-lilac">исправных экземпляров: {{ working }}</span></p>
+      {% else %}
+        <p><span class="badge text-bg-secondary">сейчас нет в наличии</span></p>
+      {% endif %}
+
+      <div class="filters-panel">
+        <h2 class="h6">Проверить даты</h2>
+        <form method="get" class="row g-2 align-items-end">
+          <div class="col-5">
+            <label class="form-label small mb-1" for="check-start">С</label>
+            <input class="form-control" id="check-start" type="date" name="start" value="{{ form.start.value|date:'Y-m-d'|default:form.start.value }}">
+          </div>
+          <div class="col-5">
+            <label class="form-label small mb-1" for="check-end">По</label>
+            <input class="form-control" id="check-end" type="date" name="end" value="{{ form.end.value|date:'Y-m-d'|default:form.end.value }}">
+          </div>
+          <div class="col-2"><button class="btn btn-outline-primary w-100" type="submit">✓</button></div>
+        </form>
+        {% for error in form.non_field_errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+        {% if check %}
+          <p class="mt-2 mb-0">
+            {% if check.free %}
+              Свободно экземпляров: <strong>{{ check.free }}</strong>.
+              {{ check.days }} сут. × {{ tool.price_per_day|floatformat:0 }} ₽ + залог =
+              <strong>{{ check.cost|floatformat:0 }} ₽</strong> за штуку.
+            {% else %}
+              <span class="text-danger">На эти даты свободных экземпляров нет.</span>
+            {% endif %}
+          </p>
+          {% if check.free %}
+            <form method="post" action="{% url 'cart:add' tool.pk %}" class="row g-2 align-items-end mt-1">
+              {% csrf_token %}
+              <input type="hidden" name="start" value="{{ form.cleaned_data.start|date:'Y-m-d' }}">
+              <input type="hidden" name="end" value="{{ form.cleaned_data.end|date:'Y-m-d' }}">
+              <div class="col-5">
+                <label class="form-label small mb-1" for="quantity">Сколько штук</label>
+                <input class="form-control" id="quantity" type="number" name="quantity" value="1" min="1" max="{{ check.free }}">
+              </div>
+              <div class="col-7"><button class="btn btn-primary w-100" type="submit">В корзину</button></div>
+            </form>
+          {% endif %}
+        {% else %}
+          <p class="small text-muted mt-2 mb-0">Выберите даты и нажмите ✓ — покажем, сколько экземпляров свободно и сколько стоит аренда.</p>
+        {% endif %}
+      </div>
+
+      <h2 class="h6 mt-4">Занято в ближайшие 30 дней</h2>
+      {% if busy %}
+        <ul class="list-unstyled small busy-list">
+          {% for booking in busy %}
+            <li><span class="text-muted">{{ booking.unit.inventory_number }}</span>
+              {{ booking.start_date|date:"d.m" }} — {{ booking.end_date|date:"d.m" }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small text-muted">Броней нет — все исправные экземпляры свободны.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

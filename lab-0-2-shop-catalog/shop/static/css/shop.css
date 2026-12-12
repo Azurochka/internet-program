@@ -1,0 +1,69 @@
+.product-card img {
+  height: 180px;
+  object-fit: contain;
+  background: #f6f1fd;
+}
+
+.product-photo {
+  max-height: 400px;
+  object-fit: contain;
+  background: #f6f1fd;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Фиолетовая тема поверх Bootstrap */
+:root {
+  --bs-primary: #6f42c1;
+  --bs-primary-rgb: 111, 66, 193;
+  --bs-link-color: #6f42c1;
+  --bs-link-color-rgb: 111, 66, 193;
+  --bs-link-hover-color: #563296;
+  --bs-link-hover-color-rgb: 86, 50, 150;
+  --bs-body-bg: #fcfaff;
+}
+.btn-primary {
+  --bs-btn-bg: #6f42c1;
+  --bs-btn-border-color: #6f42c1;
+  --bs-btn-hover-bg: #5e37a6;
+  --bs-btn-hover-border-color: #5e37a6;
+  --bs-btn-active-bg: #563296;
+  --bs-btn-active-border-color: #563296;
+  --bs-btn-disabled-bg: #6f42c1;
+  --bs-btn-disabled-border-color: #6f42c1;
+  --bs-btn-focus-shadow-rgb: 111, 66, 193;
+}
+.btn-outline-primary {
+  --bs-btn-color: #6f42c1;
+  --bs-btn-border-color: #6f42c1;
+  --bs-btn-hover-bg: #6f42c1;
+  --bs-btn-hover-border-color: #6f42c1;
+  --bs-btn-active-bg: #563296;
+  --bs-btn-active-border-color: #563296;
+}
+.pagination {
+  --bs-pagination-color: #6f42c1;
+  --bs-pagination-hover-color: #563296;
+  --bs-pagination-active-bg: #6f42c1;
+  --bs-pagination-active-border-color: #6f42c1;
+  --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .25);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #b79ce8;
+  box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .25);
+}
+.form-check-input:checked {
+  background-color: #6f42c1;
+  border-color: #6f42c1;
+}
+.navbar.bg-primary {
+  background: linear-gradient(90deg, #4b2a83, #7c4dcc) !important;
+}
+.bg-light {
+  background-color: #f3edfb !important;
+}

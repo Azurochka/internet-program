@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Корзина — {{ block.super }}{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">Корзина</h1>
+  {% if lines %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Инструмент</th><th>Даты</th><th class="text-end">Сутки</th><th class="text-end">Шт.</th><th class="text-end">Стоимость</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for line in lines %}
+            <tr{% if line.is_expired %} class="table-warning"{% endif %}>
+              <td><a href="{{ line.tool.get_absolute_url }}">{{ line.tool.name }}</a>
+                <div class="small text-muted">{{ line.tool.price_per_day|floatformat:0 }} ₽/сут., залог {{ line.tool.deposit|floatformat:0 }} ₽</div>
+              </td>
+              <td>{{ line.start|date:"d.m.Y" }} — {{ line.end|date:"d.m.Y" }}
+                {% if line.is_expired %}<div class="small text-danger">дата начала уже прошла</div>{% endif %}
+              </td>
+              <td class="text-end">{{ line.days }}</td>
+              <td class="text-end">{{ line.quantity }}</td>
+              <td class="text-end">{{ line.cost|floatformat:0 }} ₽</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'cart:remove' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="key" value="{{ line.key }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Убрать</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th colspan="4" class="text-end">Итого с залогом</th><th class="text-end">{{ total|floatformat:0 }} ₽</th><th></th></tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="small text-muted">Стоимость строки = цена за сутки × число суток × количество + залог за каждый экземпляр.</p>
+    {% if has_expired %}
+      <div class="alert alert-warning">Уберите строки с прошедшими датами — их забронировать нельзя.</div>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'orders:checkout' %}">Оформить бронь</a>
+    {% endif %}
+  {% else %}
+    <p class="text-muted">Корзина пуста. <a href="{% url 'catalog:tool_list' %}">Выбрать инструмент</a></p>
+  {% endif %}
+{% endblock %}

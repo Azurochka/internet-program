@@ -1,0 +1,11 @@
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'favorites:toggle' tool.pk %}" class="d-inline">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if tool.pk in favorite_ids %}
+      <button class="fav-btn" type="submit" title="Убрать из избранного" aria-label="Убрать из избранного">♥</button>
+    {% else %}
+      <button class="fav-btn" type="submit" title="В избранное" aria-label="В избранное">♡</button>
+    {% endif %}
+  </form>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Оформление брони — {{ block.super }}{% endblock %}
+{% block content %}
+  <h1 class="h3 mb-3">Оформление брони</h1>
+  <div class="row g-4">
+    <div class="col-md-7">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "_form_fields.html" %}
+        <button class="btn btn-primary" type="submit">Забронировать</button>
+        <a class="btn btn-link" href="{% url 'cart:detail' %}">Вернуться в корзину</a>
+      </form>
+    </div>
+    <div class="col-md-5">
+      <div class="filters-panel">
+        <h2 class="h6">Ваша бронь</h2>
+        <ul class="list-unstyled small mb-2">
+          {% for line in lines %}
+            <li class="mb-2">{{ line.tool.name }} × {{ line.quantity }}<br>
+              <span class="text-muted">{{ line.start|date:"d.m" }}–{{ line.end|date:"d.m" }}, {{ line.days }} сут.</span>
+              <span class="float-end">{{ line.cost|floatformat:0 }} ₽</span></li>
+          {% endfor %}
+        </ul>
+        <p class="fw-semibold mb-0">Итого с залогом: {{ total|floatformat:0 }} ₽</p>
+        <p class="small text-muted mb-0">Оплата и залог — при получении инструмента.</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Уведомления — {{ block.super }}{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center mb-3">
+    <h1 class="h3 mb-0">Уведомления</h1>
+    {% if unread_count %}
+      <form method="post" action="{% url 'favorites:read_all' %}" class="ms-auto">
+        {% csrf_token %}
+        <button class="btn btn-outline-primary btn-sm" type="submit">Прочитать всё</button>
+      </form>
+    {% endif %}
+  </div>
+  <ul class="list-group">
+    {% for notification in notifications %}
+      <li class="list-group-item d-flex align-items-center gap-3{% if not notification.is_read %} fw-semibold{% endif %}">
+        <span class="text-muted small text-nowrap">{{ notification.created_at|date:"d.m H:i" }}</span>
+        <span class="flex-grow-1">{{ notification.text }}</span>
+        {% if notification.is_read %}
+          {% if notification.link %}<a class="btn btn-sm btn-link" href="{{ notification.link }}">Открыть</a>{% endif %}
+        {% else %}
+          <form method="post" action="{% url 'favorites:read' notification.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-primary" type="submit">Открыть</button>
+          </form>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">Уведомлений нет.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

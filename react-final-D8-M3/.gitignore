@@ -1,0 +1,15 @@
+# бэкенд
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+
+# фронтенд
+node_modules/
+dist/
+coverage/
+
+# переменные окружения: в Git только примеры
+.env*
+!.env.example
